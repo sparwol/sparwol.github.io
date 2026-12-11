@@ -34,13 +34,13 @@
 
 <h2>Malleable Profiles: Look Like Something Else</h2>
 
-<p>A C2 framework's default traffic is a signature. Network detection is trained on it. Malleable C2 profiles let you reshape the traffic — headers, URIs, timing, the structure of the data in transit — so that beacon check-ins resemble ordinary web traffic rather than recognisable C2. A well-constructed profile makes your traffic blend into the noise of the environment; a default profile is a flare.</p>
+<p>A C2 framework's default traffic is a signature. Network detection is trained on it. Malleable C2 profiles let you reshape the traffic — headers, URIs, timing, the structure of the data in transit — so that beacon check-ins resemble ordinary web traffic rather than recognizable C2. A well-constructed profile makes your traffic blend into the noise of the environment; a default profile is a flare.</p>
 
 <p>The profile also has to be internally consistent with the redirector's filtering rules. The redirector validates that incoming traffic matches the profile; anything that doesn't gets dropped or redirected to a decoy. This means a defender scanning your redirector sees a benign-looking web server, not an open C2 listener.</p>
 
 <h2>Categorisation, Aging, and the OPSEC of Domains</h2>
 
-<p>Fresh domains are suspicious. Domains in uncategorised or newly-registered states get blocked by web proxies on principle. Operational infrastructure benefits from domains that are aged, categorised into a benign-looking category, and consistent with the pretext of the engagement. The work of standing up infrastructure that survives contact begins weeks before the engagement, in the acquisition and warming of the domains and the staging of the redirector layer.</p>
+<p>Fresh domains are suspicious. Domains in uncategorised or newly-registered states get blocked by web proxies on principle. Operational infrastructure benefits from domains that are aged, categorized into a benign-looking category, and consistent with the pretext of the engagement. The work of standing up infrastructure that survives contact begins weeks before the engagement, in the acquisition and warming of the domains and the staging of the redirector layer.</p>
 
 <div class="callout">The design goal is compartmentalisation: assume every layer the beacon touches will eventually be discovered, and architect so that discovery of the exposed layers never reaches the teamserver. What burns should always be the cheap, replaceable thing.</div>
 

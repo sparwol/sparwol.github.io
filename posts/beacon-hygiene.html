@@ -39,13 +39,13 @@
   <li><strong>AMSI</strong> — the Antimalware Scan Interface intercepts script and in-memory content for inspection at execution time.</li>
 </ul>
 
-<p>Each source is a place you emit signal. The operator's job is to understand which of your actions hits which source, and to choose techniques that minimise the total.</p>
+<p>Each source is a place you emit signal. The operator's job is to understand which of your actions hits which source, and to choose techniques that minimize the total.</p>
 
 <h2>Sleep Is When You're Most Exposed</h2>
 
-<p>A beacon spends most of its life sleeping between check-ins. During sleep, its memory sits in the process address space where memory-scanning EDR can find it — recognisable beacon structures, decrypted configuration, the artefacts of a known C2 framework. Sleep masking addresses this: encrypting the beacon's own memory during the sleep interval and decrypting only when active, so a scan during sleep finds noise rather than signal.</p>
+<p>A beacon spends most of its life sleeping between check-ins. During sleep, its memory sits in the process address space where memory-scanning EDR can find it — recognizable beacon structures, decrypted configuration, the artefacts of a known C2 framework. Sleep masking addresses this: encrypting the beacon's own memory during the sleep interval and decrypting only when active, so a scan during sleep finds noise rather than signal.</p>
 
-<p>This is representative of the broader principle. The loud moments — injection, post-exploitation, lateral movement — get the attention, but the quiet moments are where naive tradecraft leaves recognisable artefacts sitting in memory for hours.</p>
+<p>This is representative of the broader principle. The loud moments — injection, post-exploitation, lateral movement — get the attention, but the quiet moments are where naive tradecraft leaves recognizable artefacts sitting in memory for hours.</p>
 
 <h2>BOFs Over Fork-and-Run</h2>
 

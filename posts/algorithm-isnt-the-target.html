@@ -57,7 +57,7 @@
 
 <h2>ECB Mode and the Things That Shouldn't Be Keys</h2>
 
-<p>Electronic Codebook mode encrypts identical plaintext blocks to identical ciphertext blocks, which means structure in the plaintext survives into the ciphertext — the famous encrypted-penguin image is still recognisably a penguin. On engagements, detectable ECB usage in a token or a stored blob means you can identify and manipulate structure: swap blocks, duplicate blocks, infer contents.</p>
+<p>Electronic Codebook mode encrypts identical plaintext blocks to identical ciphertext blocks, which means structure in the plaintext survives into the ciphertext — the famous encrypted-penguin image is still recognizably a penguin. On engagements, detectable ECB usage in a token or a stored blob means you can identify and manipulate structure: swap blocks, duplicate blocks, infer contents.</p>
 
 <p>Alongside it, the recurring sin of keys that were never keys: passwords passed directly into a cipher with no KDF, encryption keys hardcoded in source or shipped in the client, IVs that are static or predictable, "secret" values committed to a public repository. None of these require attacking the cipher. They require reading what the developers left in reach.</p>
 
