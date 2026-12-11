@@ -3,7 +3,15 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>sparwol — Sean Parrott-Wolfe</title>
+<title>sparwol · Sean Parrott-Wolfe</title>
+<meta name="description" content="Offensive security research from Sean Parrott-Wolfe: Active Directory and identity attacks, applied cryptography, and red team tradecraft.">
+<meta property="og:title" content="sparwol · Sean Parrott-Wolfe">
+<meta property="og:description" content="Offensive security research: Active Directory and identity attacks, applied cryptography, and red team tradecraft.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://sparwol.com/">
+<meta property="og:image" content="https://sparwol.com/assets/logo.png">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:site" content="@0xsparwol">
 <link rel="icon" type="image/png" href="/siteicon.png">
 <link rel="stylesheet" href="style.css">
 </head>
@@ -39,6 +47,8 @@
     <span class="intro-sep">·</span>
     <a href="https://github.com/sparwol" target="_blank" rel="noopener">github/sparwol</a>
     <span class="intro-sep">·</span>
+    <a href="https://www.linkedin.com/in/sparwol/" target="_blank" rel="noopener">linkedin/sparwol</a>
+    <span class="intro-sep">·</span>
     <a href="https://twitter.com/0xsparwol" target="_blank" rel="noopener">@0xsparwol</a>
   </div>
 </div>
@@ -47,12 +57,8 @@
   <span class="now-label">// currently</span>
   <div class="now-items">
     <span class="now-item">
-      <span class="now-key">writing</span>
-      <span class="now-val"><a href="posts/algorithm-isnt-the-target.html">crypto implementation attack catalog</a></span>
-    </span>
-    <span class="now-item">
-      <span class="now-key">researching</span>
-      <span class="now-val"><a href="posts/entra-id-attacks.html">Entra ID / hybrid identity attack paths</a></span>
+      <span class="now-key">building</span>
+      <span class="now-val"><a href="posts/monotype-caster-control.html">Monotype caster control interface</a></span>
     </span>
   </div>
 </div>
@@ -68,60 +74,22 @@
     <div class="work-card">
       <div class="work-card-top"><span class="cat cat-id">AD &amp; Identity</span><span class="work-status status-published">published</span></div>
       <h3><a href="posts/kerberos-delegation-abuse.html">Kerberos Delegation Abuse: Unconstrained, Constrained, and RBCD</a></h3>
-      <p>Escalating to Domain Admin by exploiting a feature working exactly as designed. Full attack chains for all three delegation types, the /altservice bypass, and a real engagement narrative.</p>
-      <div class="work-card-foot"><span class="work-date">2025-11-28</span><span class="arc-time">10 min</span></div>
-    </div>
-
-    <div class="work-card">
-      <div class="work-card-top"><span class="cat cat-id">AD &amp; Identity</span><span class="work-status status-wip">in progress</span></div>
-      <h3><a href="posts/entra-id-attacks.html">Entra ID and the Hybrid Identity Attack Surface</a></h3>
-      <p>On-prem AD attacks are well documented. The hybrid join, Primary Refresh Tokens, and Seamless SSO are where the field is moving — and where the next generation of identity attacks live.</p>
-      <div class="work-card-foot"><span class="work-date">in progress</span><span class="arc-time">draft</span></div>
+      <p>Escalating to Domain Admin by exploiting a feature working exactly as designed. Full attack chains for all three delegation types and the /altservice bypass.</p>
+      <div class="work-card-foot"><span class="work-date">2025-12-10</span><span class="arc-time">10 min</span></div>
     </div>
 
     <div class="work-card">
       <div class="work-card-top"><span class="cat cat-id">AD &amp; Identity</span><span class="work-status status-published">published</span></div>
-      <h3><a href="posts/identity-attack-surface.html">Identity Is the Attack Surface</a></h3>
-      <p>Modern enterprises don't get breached through unpatched software. How credential abuse, token theft, and delegation misuse replaced exploit chains as the primary attack vector.</p>
-      <div class="work-card-foot"><span class="work-date">2025-11-12</span><span class="arc-time">10 min</span></div>
+      <h3><a href="posts/entra-id-attacks.html">Entra ID and the Hybrid Identity Attack Surface</a></h3>
+      <p>PRT theft, Seamless SSO key abuse, and the conditional access gaps most policies never actually test for, with ROADtools and AADInternals.</p>
+      <div class="work-card-foot"><span class="work-date">2026-12-10</span><span class="arc-time">12 min</span></div>
     </div>
 
     <div class="work-card">
       <div class="work-card-top"><span class="cat cat-id">AD &amp; Identity</span><span class="work-status status-published">published</span></div>
       <h3><a href="posts/kerberos-delegation-defense.html">Why Your Kerberos Delegation Config Is a Privilege Escalation Path</a></h3>
       <p>What attackers see when they look at delegation, why it bypasses PAWs and MFA, and a week-by-week remediation plan with BloodHound queries and PowerShell audit commands.</p>
-      <div class="work-card-foot"><span class="work-date">2025-12-10</span><span class="arc-time">9 min</span></div>
-    </div>
-
-  </div>
-</section>
-
-<!-- APPLIED CRYPTO -->
-<section class="sec" id="crypto">
-  <div class="sec-header">
-    <span class="sec-label">applied cryptographic attacks</span>
-  </div>
-  <div class="work-grid">
-
-    <div class="work-card">
-      <div class="work-card-top"><span class="cat cat-crypto">Applied Crypto</span><span class="work-status status-wip">in progress</span></div>
-      <h3><a href="posts/algorithm-isnt-the-target.html">The Algorithm Isn't the Target</a></h3>
-      <p>AES isn't broken — implementations are. A field catalog of crypto attacks that actually land: CBC padding oracles, GCM nonce reuse, ECB detection, JWT alg confusion, predictable IVs, and keys that should never have been keys.</p>
-      <div class="work-card-foot"><span class="work-date">in progress</span><span class="arc-time">draft</span></div>
-    </div>
-
-    <div class="work-card">
-      <div class="work-card-top"><span class="cat cat-crypto">Applied Crypto</span><span class="work-status status-wip">in progress</span></div>
-      <h3><a href="posts/harvest-now-decrypt-later.html">Harvest Now, Decrypt Later</a></h3>
-      <p>The offensive reframe of the post-quantum threat. Exfiltrated ciphertext of long-lived secrets is already a win — you don't need to decrypt today. Why "the data was encrypted" isn't a clean mitigation.</p>
-      <div class="work-card-foot"><span class="work-date">in progress</span><span class="arc-time">draft</span></div>
-    </div>
-
-    <div class="work-card">
-      <div class="work-card-top"><span class="cat cat-crypto">Applied Crypto</span><span class="work-status status-wip">in progress</span></div>
-      <h3><a href="posts/crypto-posture-recon.html">Cryptographic Posture as Reconnaissance</a></h3>
-      <p>An organisation's TLS versions, cipher suites, certificate practices, and crypto-agility are an attack surface map. Crypto debt is a recon signal — and it points at the long-game targets.</p>
-      <div class="work-card-foot"><span class="work-date">in progress</span><span class="arc-time">draft</span></div>
+      <div class="work-card-foot"><span class="work-date">2025-11-28</span><span class="arc-time">9 min</span></div>
     </div>
 
   </div>
@@ -135,24 +103,24 @@
   <div class="work-grid">
 
     <div class="work-card">
-      <div class="work-card-top"><span class="cat cat-trade">Tradecraft</span><span class="work-status status-wip">in progress</span></div>
-      <h3><a href="posts/beacon-hygiene.html">Beacon Hygiene: Surviving Modern EDR</a></h3>
-      <p>Defeating EDR is a telemetry problem, not a signature problem. Sleep masks, in-memory evasion, BOFs vs fork-and-run, and understanding what ETW and kernel callbacks actually surface.</p>
-      <div class="work-card-foot"><span class="work-date">in progress</span><span class="arc-time">draft</span></div>
-    </div>
-
-    <div class="work-card">
-      <div class="work-card-top"><span class="cat cat-trade">Tradecraft</span><span class="work-status status-wip">in progress</span></div>
-      <h3><a href="posts/c2-infrastructure.html">C2 Infrastructure That Survives Contact</a></h3>
-      <p>Redirectors, malleable profiles, and the OPSEC of standing up infrastructure that stays operational after the first detection. What burns a teamserver and how to keep it from burning.</p>
-      <div class="work-card-foot"><span class="work-date">in progress</span><span class="arc-time">draft</span></div>
+      <div class="work-card-top"><span class="cat cat-trade">Tradecraft</span><span class="work-status status-published">published</span></div>
+      <h3><a href="posts/red-team-vs-pentest.html">Red Team vs Penetration Test: Understanding the Difference</a></h3>
+      <p>They test fundamentally different things. Objectives, scope, deliverables, and how to decide which engagement type fits your organisation's security maturity.</p>
+      <div class="work-card-foot"><span class="work-date">2025-10-30</span><span class="arc-time">11 min</span></div>
     </div>
 
     <div class="work-card">
       <div class="work-card-top"><span class="cat cat-trade">Tradecraft</span><span class="work-status status-published">published</span></div>
-      <h3><a href="posts/red-team-vs-pentest.html">Red Team vs Penetration Test: Understanding the Difference</a></h3>
-      <p>They test fundamentally different things. Objectives, scope, deliverables, and how to decide which engagement type fits your organisation's security maturity.</p>
-      <div class="work-card-foot"><span class="work-date">2024-10-30</span><span class="arc-time">11 min</span></div>
+      <h3><a href="posts/red-zone-ai-guardrails.html">Keeping Client Data Out of the Model</a></h3>
+      <p>Why hosted AI and pentest data don't mix, and how a tool I built enforces per-engagement modes, de-identification, and a local-model lane instead of trusting discipline.</p>
+      <div class="work-card-foot"><span class="work-date">2026-12-10</span><span class="arc-time">9 min</span></div>
+    </div>
+
+    <div class="work-card">
+      <div class="work-card-top"><span class="cat cat-trade">Tradecraft</span><span class="work-status status-published">published</span></div>
+      <h3><a href="posts/monotype-caster-control.html">Putting a Network Interface on a Hot-Metal Typesetter</a></h3>
+      <p>Threat modeling an OT control interface for a 1920s Monotype caster, from the defender's chair for once. Design notes before the code exists.</p>
+      <div class="work-card-foot"><span class="work-date">2026-12-10</span><span class="arc-time">7 min</span></div>
     </div>
 
   </div>
@@ -168,7 +136,7 @@
     <div class="work-card">
       <div class="work-card-top"><span class="cat cat-analysis">Analysis</span><span class="work-status status-published">published</span></div>
       <h3><a href="posts/wannacry-four-years.html">Four Years of Tears: How WannaCry Changed Cybersecurity</a></h3>
-      <p>A retrospective on the attack that defined the fifth generation of cyber threats — weaponised state tooling, the EternalBlue SMB worm, and the organisational failures that let a known patch gap become a global catastrophe.</p>
+      <p>A retrospective on the attack that defined the fifth generation of cyber threats: weaponised state tooling, the EternalBlue SMB worm, and the organisational failures that let a known patch gap become a global catastrophe.</p>
       <div class="work-card-foot"><span class="work-date">2021-05-15</span><span class="arc-time">8 min</span></div>
     </div>
 
@@ -205,13 +173,6 @@
     </div>
 
     <div class="work-card">
-      <div class="work-card-top"><span class="cat cat-crypto">Applied Crypto</span><span class="work-status status-wip">in progress</span></div>
-      <h3><a href="tools/cryptorecon.html">cryptorecon</a></h3>
-      <p>Cryptographic posture scanner. Enumerates TLS versions, cipher suites, certificate practices, and crypto-agility indicators across a target's external surface. Maps crypto debt to attack surface.</p>
-      <div class="work-card-foot"><span class="work-date">Python</span></div>
-    </div>
-
-    <div class="work-card">
       <div class="work-card-top"><span class="cat cat-crypto">Applied Crypto</span><span class="work-status status-published">published</span></div>
       <h3><a href="https://github.com/sparwol/CryptID" target="_blank" rel="noopener">CryptID</a></h3>
       <p>Cross-platform command-line encryption tool. Authenticated AES-256-GCM with PBKDF2 key derivation for text, files, and folders, plus a secure password generator. A .NET 8 rewrite of the original.</p>
@@ -219,7 +180,7 @@
     </div>
 
     <div class="work-card">
-      <div class="work-card-top"><span class="cat cat-id">AD &amp; Identity</span><span class="work-status status-published">published</span></div>
+      <div class="work-card-top"><span class="cat cat-exposure">Exposure</span><span class="work-status status-published">published</span></div>
       <h3><a href="https://github.com/sparwol/SnowWhite" target="_blank" rel="noopener">SnowWhite</a></h3>
       <p>Web scanner for pre-engagement reconnaissance. Surface mapping, endpoint discovery, and response analysis.</p>
       <div class="work-card-foot"><span class="work-date">Python</span></div>
@@ -236,12 +197,13 @@
     <div class="links">
       <a class="about-link" href="mailto:sean@sparwol.com">sean@sparwol.com</a>
       <a class="about-link" href="https://github.com/sparwol" target="_blank" rel="noopener">github/sparwol</a>
+      <a class="about-link" href="https://www.linkedin.com/in/sparwol/" target="_blank" rel="noopener">linkedin/sparwol</a>
       <a class="about-link" href="https://twitter.com/0xsparwol" target="_blank" rel="noopener">@0xsparwol</a>
     </div>
   </div>
   <div class="about-body">
-    <p>I run penetration testing and red team operations at <strong>Deer Brook Technical Services</strong>, primarily for financial sector clients in New England. Fifteen years on the Windows and Active Directory side before the pivot to offensive.</p>
-    <p>The research here focuses on three things: <strong>Active Directory and identity attacks</strong>, <strong>applied cryptographic attacks</strong>, and <strong>red team tradecraft</strong>. Mathematics and theoretical physics background feeds the cryptography work.</p>
+    <p>I lead the offensive security practice at <strong>Deer Brook Technical Services</strong>, running a small team through penetration tests and red team operations across industrial, healthcare, financial, education, and technology clients. Before offensive work, I spent years on the Windows and Active Directory side, which is part of why I still read a network the way the people who built it would.</p>
+    <p>The research here focuses on three things: <strong>Active Directory and identity attacks</strong>, <strong>applied cryptographic attacks</strong>, and <strong>red team tradecraft</strong>. A mathematics and theoretical physics background feeds the cryptography work.</p>
     <div class="about-tags">
       <span class="atag">Active Directory</span><span class="atag">Entra ID</span>
       <span class="atag">Kerberos</span><span class="atag">Identity Attacks</span>
@@ -253,7 +215,7 @@
 </div>
 
 <footer>
-  <span class="foot-left">© 2026 <span>sparwol.com</span> — posts are for educational purposes</span>
+  <span class="foot-left">© 2026 <span>sparwol.com</span>, posts are for educational purposes</span>
   <nav class="foot-nav">
     <a href="posts.html">posts</a>
     <a href="tools/index.html">tools</a>

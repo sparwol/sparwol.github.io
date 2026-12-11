@@ -4,6 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Entra ID and the Hybrid Identity Attack Surface // sparwol</title>
+<meta name="description" content="PRT theft, Seamless SSO key abuse, and conditional access gaps in hybrid AD / Entra ID environments, with ROADtools and AADInternals command examples.">
+<link rel="icon" type="image/png" href="/siteicon.png">
 <link rel="stylesheet" href="../style.css">
 </head>
 <body>
@@ -19,42 +21,91 @@
 <div class="post-hero">
   <div class="cats" style="margin-bottom:1.2rem"><span class="cat cat-id">AD &amp; Identity</span></div>
   <h1>Entra ID and the Hybrid Identity Attack Surface</h1>
-  <div class="post-meta-row"><span>In progress</span><span>·</span><span>AD &amp; Identity</span></div>
+  <div class="post-meta-row">
+    <span>2026-12-10</span>
+    <span>·</span>
+    <span>12 min read</span>
+    <span>ROADtools · AADInternals</span>
+  </div>
 </div>
-<div class="post-status-bar is-wip">Working draft — active research area.</div>
 <div class="article-body">
 
-<p>On-prem Active Directory attacks are mature and well documented. The Kerberos abuses, the ACL paths, the delegation problems — the techniques are known, the tooling is excellent, and the defensive guidance exists even if nobody follows it. That's the territory the <a href="kerberos-delegation-abuse.html">delegation</a> work covers.</p>
+<p>On-prem Active Directory attacks are mature and well documented. The Kerberos abuses, the ACL paths, the delegation problems: the techniques are known, the tooling is excellent, and the defensive guidance exists even if nobody follows it. That's the territory the <a href="kerberos-delegation-abuse.html">delegation</a> work covers.</p>
 
-<p>The territory that's still moving is the hybrid join — the seam between on-prem AD and Entra ID (the identity platform formerly called Azure AD). Most enterprises are not cloud-native and not on-prem-only. They're hybrid, with identities synchronised across both, trust relationships spanning both, and a token infrastructure that most defenders understand far less well than they understand Kerberos. That gap is where the next generation of identity attacks lives.</p>
+<p>The territory that's still moving is the hybrid join, the seam between on-prem AD and Entra ID (the identity platform formerly called Azure AD). Most enterprises are not cloud-native and not on-prem-only. They're hybrid, with identities synchronised across both, trust relationships spanning both, and a token infrastructure that most defenders understand far less well than they understand Kerberos. That gap is where the next generation of identity attacks lives, and where most of my own engagement time in this area goes now.</p>
 
 <h2>The Primary Refresh Token Is the New TGT</h2>
 
-<p>In on-prem AD, the Ticket Granting Ticket is the prize — steal it, and you can request service tickets as the user. In the Entra ID world, the equivalent prize is the Primary Refresh Token. The PRT is a long-lived credential bound to a device and a user, used to obtain access tokens for cloud resources without re-authenticating, and critically, it survives in a way that bypasses much of the conditional-access and MFA machinery defenders rely on.</p>
+<p>In on-prem AD, the Ticket Granting Ticket is the prize: steal it, and you can request service tickets as the user. In the Entra ID world, the equivalent prize is the Primary Refresh Token. The PRT is a long-lived credential bound to a device and a user, used to obtain access tokens for cloud resources without re-authenticating, and critically, it survives in a way that bypasses much of the conditional access and MFA machinery defenders rely on.</p>
 
-<p>A PRT extracted from a compromised device is a portable identity. It bypasses MFA because MFA was already satisfied when the PRT was issued. It works from anywhere the conditional access policy doesn't explicitly block. It looks like legitimate authentication because it is legitimate authentication — the same structural problem that makes on-prem ticket theft so effective, transplanted to the cloud.</p>
+<p>A PRT extracted from a compromised device is a portable identity. It bypasses MFA because MFA was already satisfied when the PRT was issued. It works from anywhere the conditional access policy doesn't explicitly block. It looks like legitimate authentication because it is legitimate authentication, the same structural problem that makes on-prem ticket theft so effective, transplanted to the cloud.</p>
+
+<p>On an Azure AD or hybrid-joined Windows box, I pull the PRT and its session key out of the Cloud AP plugin with local admin, using AADInternals:</p>
+
+<div class="code-block">
+  <div class="code-label">powershell (aadinternals)</div>
+<pre>Import-Module AADInternals
+Get-AADIntLocalDeviceInfo
+Get-AADIntAccessTokenForAADGraph -PRTToken -PfxFileName .\device.pfx -Verbose</pre>
+</div>
+
+<p>From there I derive a PRT cookie and use it in a browser session, or I mint access tokens directly for Graph, Exchange Online, or whatever resource scope the engagement calls for. The practical gotcha most writeups skip: the PRT session key is wrapped by the TPM on a modern device, so what you're actually extracting with user-mode tooling is usually the derived keys you can get to without the TPM's cooperation, and that path closes the moment Credential Guard is properly enforced rather than just licensed. Checking whether Credential Guard is actually running, not just available in the SKU, is one of the first things I verify now before planning the rest of an identity chain around PRT theft, because assuming it like a feature flag instead of testing it has cost me time on at least one engagement.</p>
 
 <h2>Seamless SSO and the Trust Seam</h2>
 
-<p>Seamless Single Sign-On was designed to make the hybrid experience frictionless — users on domain-joined machines get signed into cloud resources automatically. The mechanism involves a computer account in on-prem AD (<code>AZUREADSSOACC</code>) whose key, if recovered, enables forging Kerberos tickets that Entra ID will accept. The on-prem compromise becomes a cloud compromise through the trust seam between the two systems.</p>
+<p>Seamless Single Sign-On was designed to make the hybrid experience frictionless: users on domain-joined machines get signed into cloud resources automatically. The mechanism involves a computer account in on-prem AD (<code>AZUREADSSOACC</code>) whose Kerberos key, if recovered, enables forging tickets that Entra ID will accept as a valid Seamless SSO logon for any user in the tenant.</p>
 
-<p>This is the pattern worth internalising about hybrid environments: the attacker doesn't have to break either system. They exploit the place where the two systems must trust each other, because that trust was configured once, by someone who has since moved on, and reviewed never.</p>
+<div class="code-block">
+  <div class="code-label">powershell (aadinternals)</div>
+<pre>Get-AADIntSyncCredentials
+Get-AADIntDesktopSSOAccountPassword -Domain corp.local
+Get-AADIntDesktopSSOAccountHash
+
+# forge a Kerberos ticket for the target user and get a cloud access token with it
+New-AADIntKerberosTicket -Domain corp.local -SidString &lt;UserSID&gt; -UserName user@corp.local
+Get-AADIntAccessTokenForAADGraph -KerberosTicket $ticket -Domain corp.local</pre>
+</div>
+
+<p>If you have Domain Admin or equivalent on-prem rights, which is a reasonable place to be by the time you're hunting for AZUREADSSOACC, the key is a DCSync away. This is the pattern worth internalising about hybrid environments generally: the attacker doesn't have to break either system. They exploit the place where the two systems must trust each other, because that trust was configured once, by someone who has since moved on, and reviewed never.</p>
+
+<h2>Recon With ROADtools Before Touching Anything</h2>
+
+<p>Before any of the above, I map the tenant. ROADrecon dumps the Graph API data an authenticated (even low-privilege) user can see: users, groups, service principals, app registrations, conditional access policies, and their relationships, into a local database you can actually query.</p>
+
+<div class="code-block">
+  <div class="code-label">bash (roadtools)</div>
+<pre>roadrecon auth -u user@tenant.onmicrosoft.com -p '&lt;password&gt;'
+roadrecon gather
+roadrecon gui   # browse the tenant graph, find high-privilege app registrations and CA gaps</pre>
+</div>
+
+<p>The thing I look for first is a service principal or app registration with Graph API permissions nobody remembers granting, because those tend to outlive the person who created them and nobody re-reviews app consent the way they re-review user group membership.</p>
+
+<h2>Where Conditional Access Actually Has Gaps</h2>
+
+<p>Conditional access policies are usually written against the sign-in flow someone tested: browser sign-in from a compliant, hybrid-joined device, MFA satisfied once per session. What I've found gets missed in practice is scope. A policy built around "require compliant device" for interactive browser sign-in frequently says nothing about legacy authentication protocols, or about token requests made directly against the token endpoint with a device code or refresh token rather than through the browser flow the policy author had in mind. The policy isn't wrong, it's incomplete, because it was validated against one path through the login experience and not against every path a token can legitimately be requested through.</p>
+
+<p>That's a config review question as much as an attack one: ask to see the actual conditional access policy's included and excluded apps and conditions, not just its name, and check it against every grant type the tenant's app registrations actually allow, not just the one the IT team logs in with every morning.</p>
 
 <h2>Why This Is the Right Vertical to Extend Into</h2>
 
-<p>The on-prem AD knowledge transfers directly. The mental model — identity as the attack surface, trust relationships as the weak point, legitimate credentials as the quietest path — is the same. What changes is the substrate: tokens instead of tickets, conditional access instead of GPO, Graph API instead of LDAP. The operator who understands why unconstrained delegation is catastrophic on-prem is positioned to understand why PRT theft is catastrophic in the cloud, because it's the same failure with new packaging.</p>
+<p>The on-prem AD knowledge transfers directly. The mental model, identity as the attack surface, trust relationships as the weak point, legitimate credentials as the quietest path, is the same. What changes is the substrate: tokens instead of tickets, conditional access instead of GPO, Graph API instead of LDAP. The operator who understands why unconstrained delegation is catastrophic on-prem is positioned to understand why PRT theft is catastrophic in the cloud, because it's the same failure with new packaging.</p>
 
-<div class="callout">Hybrid identity is where the on-prem AD attack discipline meets the cloud, and the seam between them is under-researched relative to how much enterprise identity now flows through it. That's exactly the kind of gap worth owning.</div>
-
-<p><em>Continuing: PRT extraction techniques, device registration abuse, conditional access bypass patterns, Graph API enumeration, and detection guidance for each.</em></p>
+<div class="callout">Hybrid identity is where the on-prem AD attack discipline meets the cloud, and the seam between them is under-researched relative to how much enterprise identity now flows through it. Map the tenant with ROADtools before you touch anything live, and check whether Credential Guard is actually enforced before you plan a PRT chain around its absence.</div>
 
 </div>
 <div class="post-nav">
-  <div class="post-nav-item"><div class="post-nav-dir">← previous</div><div class="post-nav-title"><a href="crypto-posture-recon.html">Cryptographic Posture as Reconnaissance</a></div></div>
-  <div class="post-nav-item next"><div class="post-nav-dir">next →</div><div class="post-nav-title"><a href="beacon-hygiene.html">Beacon Hygiene: Surviving Modern EDR</a></div></div>
+  <div class="post-nav-item">
+    <div class="post-nav-dir">← previous</div>
+    <div class="post-nav-title"><a href="monotype-caster-control.html">Putting a Network Interface on a Hot-Metal Typesetter</a></div>
+  </div>
+  <div class="post-nav-item next">
+    <div class="post-nav-dir">all posts →</div>
+    <div class="post-nav-title"><a href="../posts.html">Back to archive</a></div>
+  </div>
 </div>
 <footer>
-  <span class="foot-left">© 2026 <span>sparwol.com</span></span>
+  <span class="foot-left">© 2026 <span>sparwol.com</span>, posts are for educational purposes</span>
   <nav class="foot-nav"><a href="../index.html">home</a><a href="../posts.html">posts</a><a href="mailto:sean@sparwol.com">contact</a></nav>
 </footer>
 </body>

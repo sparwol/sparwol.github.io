@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Keeping Client Data Out of the Model // sparwol</title>
+<meta name="description" content="Why hosted AI and pentest data don't mix, and how Red Zone enforces per-engagement modes, de-identification, and a local-model lane instead of trusting discipline.">
+<link rel="icon" type="image/png" href="/siteicon.png">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+
+<nav>
+  <a class="nav-id" href="../index.html">sparwol.com<span class="cursor"></span></a>
+  <ul class="nav-links">
+    <li><a href="../posts.html" class="active">posts</a></li>
+    <li><a href="../index.html#tools">tools</a></li>
+    <li><a href="../index.html#about">about</a></li>
+    <li><a href="mailto:sean@sparwol.com">contact</a></li>
+  </ul>
+</nav>
+
+<div class="post-hero">
+  <div class="cats" style="margin-bottom:1.2rem">
+    <span class="cat cat-trade">Tradecraft</span>
+  </div>
+  <h1>Keeping Client Data Out of the Model</h1>
+  <div class="post-meta-row">
+    <span>2026-12-10</span>
+    <span>·</span>
+    <span>9 min read</span>
+    <span>OPSEC · AI Tooling</span>
+  </div>
+</div>
+
+<div class="article-body">
+
+<p>I run a small team. We use AI assistants for recon, enumeration, and reporting, because they're genuinely faster at the tedious parts of the job: parsing a thousand lines of SharpHound output, drafting the first pass of a finding, summarizing a scan. I also have a stack of SOWs that say client data gets destroyed at engagement close, data-handling clauses that say nothing leaves our environment, and in a few cases GDPR obligations that don't care how convenient the tool is. Those two facts don't coexist by accident. They coexist because I built the plumbing to make them coexist, and spent more time on the plumbing than on the AI part.</p>
+
+<p>The naive answer is "just don't paste sensitive stuff into the chat." I don't trust that answer for myself, let alone for a team of three other people on a deadline. Discipline fails exactly when you're tired, exactly when the finding is juicy enough that you want a second opinion fast, and exactly when the hosted model would genuinely help. So the guardrail can't be a policy document. It has to be something that physically stops the bad case and still lets the good case through, or people route around it within a week.</p>
+
+<h2>The Actual Conflict</h2>
+
+<p>Standard retention on hosted AI services, 30 days is typical on a team plan, is incompatible with storage-limitation obligations for client data under GDPR, and with most SOW destruction clauses I've signed. That means every hosted assistant counts as hosted, full stop. No carve-out for "it's probably fine," because probably isn't the standard the paperwork sets. The only way around that is a zero-data-retention, no-training agreement from the vendor, plus the client's own written permission to use it, and most engagements have neither.</p>
+
+<p>So the real problem splits into two questions. What can safely go to a hosted model today, and what has to stay local. And since "stay local" can't mean "stay undone," there needed to be a local lane that actually works, not just a fallback that quietly makes AI-assisted work worse on the engagements that need protecting the most.</p>
+
+<h2>Three Modes, Not One Switch</h2>
+
+<p>I didn't want a single on/off toggle, because engagements aren't single-state. A client who forbids AI outright needs something stricter than a client who's fine with sanitized recon output. So each engagement gets a mode, and every mode change is logged:</p>
+
+<div class="code-block">
+  <div class="code-label">modes</div>
+<pre>lockdown    hosted AI sees nothing from the engagement at all
+sanitized   hosted AI sees green paths plus de-identified copies (default)
+consented   hosted AI sees red paths too, secrets are still blocked</pre>
+</div>
+
+<p><code>consented</code> only unlocks with the client's written permission and a signed zero-data-retention agreement, both recorded against the engagement, and loosening a mode requires a human at an interactive terminal typing a confirmation. It's explicitly refused from inside an AI session. Tightening, by contrast, is instant, because the failure mode I actually worry about is scope creep in the lenient direction, not someone being overcautious.</p>
+
+<h2>What Actually Crosses the Line</h2>
+
+<p>The interesting engineering problem isn't the mode switch, it's de-identification that still leaves the analysis useful. A hostname swapped for a random token is safe but useless if the model can no longer tell you that three service accounts reuse the same password, or that two "different" hosts are on the same subnet. So what survives the swap is structure: same host stays the same host, same subnet stays the same subnet, which accounts share a password stays visible as an opaque handle, never the password itself. What doesn't survive: client and engagement names, hostnames and domains and account names, internal IPs, keys, tickets, hashes. Anything that still trips the detector after that pass gets refused outright, not silently written with a label on it.</p>
+
+<p>The local lane exists for the cases that can't be sanitized into something useful, raw loot, a messy screenshot, a client's internal business description in prose that de-identification can't touch. That lane talks to a model on loopback or a human-pinned private IP only. No proxies, no redirects, no cloud model names allowed in the config. And because I don't fully trust my own assumptions about a local server staying local, there's an egress canary: the tool actively checks that the model server cannot reach the internet, rather than just hoping the network topology holds.</p>
+
+<div class="code-block">
+  <div class="code-label">everyday use</div>
+<pre>redzone deid 04_TESTING/network-int/scans
+# clean copies land under ~/.local/share/redzone/clean/&lt;CODENAME&gt;/
+# work with the model using HOST_3, USER_1, 198.18.x.x instead of the real values
+
+redzone decode result.md --engagement ACME-2026-05-NET-WEB --out 04_TESTING/network-int/manual/result.md
+redzone ask-local "summarize these findings"   # local model, works in every mode, on raw data</pre>
+</div>
+
+<p>Red in, red out is the rule I keep coming back to. If anything going into a query is red, a red path, a lockdown engagement, content with internal IPs or secrets, the answer coming back is treated as red too. It's refused from a hosted session, refused if you try to pipe it to stdout, and <code>--out</code> has to land inside the protected folder structure where the hosted session's own hooks can't read it. The refusal happens before any byte leaves for the model, not after.</p>
+
+<h2>Where I Don't Trust It</h2>
+
+<p>I'd rather publish the limits than let someone assume this is airtight, because it isn't, and the gap is exactly where someone gets hurt. Shell inspection is heuristic: a determined or just confused agent can construct a command the text check doesn't catch, which is why lockdown engagements need an actual OS boundary, not just the hooks. An identifier that never appears in a red file isn't in the token list, so a clean copy still deserves a human look before it leaves the box. Free text leaks the way regex never will. An unusual business description in a paragraph of prose doesn't match any pattern, it just reads as prose, and nothing short of lockdown and the local lane handles that case. Images and screenshots aren't scanned at all, so red screenshots don't go to a hosted session, period. And the local model's output isn't trustworthy either. Local models invent technical detail as readily as any other model does, so nothing it writes goes into a deliverable without a review.</p>
+
+<p>The honest summary is that this is a set of layers, not a wall. Policy, workflow, hooks, state integrity, audit logging, the local lane, and the server's own egress check each catch a different failure, and the hard requirement underneath all of it, running the hosted client on a separate user or host from the engagement data, with its own network egress allowlist, is the one I still have to build out properly rather than assume.</p>
+
+<h2>Why Not Just Encrypt It</h2>
+
+<p>I get asked this often enough to write it down. Homomorphic encryption or secure multi-party computation would, in principle, let a hosted model compute directly on ciphertext, which sounds like the clean answer. It isn't a practical one yet. Current frontier hosted models don't support computing on encrypted input at all, and the research prototypes that do are orders of magnitude too slow and far too small to be useful on real engagement timelines. What I actually need is narrower than full homomorphic computation anyway: equality and structure preserved under a key. Same host stays recognizably the same host, same subnet stays the same subnet, a reused password stays visibly reused, all without ever revealing the real values. Keyed deterministic tokenization and subnet-preserving address mapping give me exactly that property, cheaply, and they work with any hosted model today. So that's deliberately the core of it instead of a research bet that isn't ready.</p>
+
+<h2>Where This Is Now</h2>
+
+<p>It's a working tool I use on my own engagements and with the team, standard library Python, no network calls from the hooks themselves, no telemetry. It's not open source yet, the structure-aware parsers for things like BloodHound and Burp output are still on the list, and I haven't settled on a license. If you're building something similar, the one piece of advice I'd actually stand behind is this: don't design the policy first and bolt on usability later. Design the usable path first, and make the refusal the thing that happens when that path genuinely can't apply. A guardrail nobody can work around, that also nobody can work with, gets disabled by the second week of a real engagement.</p>
+
+</div>
+
+<div class="post-nav">
+  <div class="post-nav-item">
+    <div class="post-nav-dir">← previous</div>
+    <div class="post-nav-title"><a href="kerberos-delegation-abuse.html">Kerberos Delegation Abuse: Unconstrained, Constrained, and RBCD</a></div>
+  </div>
+  <div class="post-nav-item next">
+    <div class="post-nav-dir">next →</div>
+    <div class="post-nav-title"><a href="monotype-caster-control.html">Putting a Network Interface on a Hot-Metal Typesetter</a></div>
+  </div>
+</div>
+
+<footer>
+  <span class="foot-left">© 2026 <span>sparwol.com</span>, posts are for educational purposes</span>
+  <nav class="foot-nav">
+    <a href="../index.html">home</a>
+    <a href="../posts.html">posts</a>
+    <a href="mailto:sean@sparwol.com">contact</a>
+  </nav>
+</footer>
+
+</body>
+</html>
