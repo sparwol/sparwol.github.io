@@ -53,6 +53,7 @@ nav{
 .cat-trade{background:#1a1206;border:1px solid #3d2c0a;color:#d8a24a}
 .cat-analysis{background:#140e1e;border:1px solid #2e2348;color:#b18ce8}
 .cat-exposure{background:#06160f;border:1px solid #0f3d2c;color:#5bbf9a}
+.cat-ot{background:#1c0f06;border:1px solid #4a2a10;color:#d89a5b}
 .cats{display:flex;gap:5px;flex-wrap:wrap}
 
 /* ── SITE INTRO ────────────────────────────────── */

@@ -88,7 +88,7 @@ redzone ask-local "summarize these findings"   # local model, works in every mod
 
 <h2>Where This Is Now</h2>
 
-<p>It's a working tool I use on my own engagements and with the team, standard library Python, no network calls from the hooks themselves, no telemetry. It's not open source yet, the structure-aware parsers for things like BloodHound and Burp output are still on the list, and I haven't settled on a license. If you're building something similar, the one piece of advice I'd actually stand behind is this: don't design the policy first and bolt on usability later. Design the usable path first, and make the refusal the thing that happens when that path genuinely can't apply. A guardrail nobody can work around, that also nobody can work with, gets disabled by the second week of a real engagement.</p>
+<p>It's a working tool I use on my own engagements and with the team, standard library Python, no network calls from the hooks themselves, no telemetry. The code is public on <a href="https://github.com/sparwol/redzone" target="_blank" rel="noopener">GitHub</a>, with every engagement-specific example scrubbed out before it went up. The structure-aware parsers for things like BloodHound and Burp output are still on the list, and I haven't settled on a license yet. If you're building something similar, the one piece of advice I'd actually stand behind is this: don't design the policy first and bolt on usability later. Design the usable path first, and make the refusal the thing that happens when that path genuinely can't apply. A guardrail nobody can work around, that also nobody can work with, gets disabled by the second week of a real engagement.</p>
 
 </div>
 
